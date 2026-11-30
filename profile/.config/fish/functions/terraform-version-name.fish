@@ -1,5 +1,5 @@
 function terraform-version-name --description 'Resolve exact Terraform version from .terraform-version (supports latest, latest:<regex>)'
-    set -l requested $TFENV_TERRAFORM_VERSION
+    set -l requested (string trim -- $TFENV_TERRAFORM_VERSION | string match -rv '^$')
 
     if test -z "$requested"
         set -l dir (pwd)
@@ -16,13 +16,18 @@ function terraform-version-name --description 'Resolve exact Terraform version f
         end
 
         if test -n "$file"
-            set requested (string trim < $file)
+            set requested (string trim < "$file" | string match -rv '^$')
         else
             set requested "latest"
         end
     end
 
-    switch $requested
+    if test (count $requested) -ne 1
+        echo 'Expected exactly one non-empty Terraform version in TFENV_TERRAFORM_VERSION or .terraform-version.' >&2
+        return 1
+    end
+
+    switch "$requested"
         case "latest"
             __tf_resolve_from_remote ""
         case "latest:*"
