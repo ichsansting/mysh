@@ -249,6 +249,8 @@ def materialize_installed_modules(root):
     if not manifest_path.is_file():
         return
     manifest = json.loads(manifest_path.read_text())
+    if legacy_module_manifest(manifest):
+        return
     for directory in manifest_path.parent.iterdir():
         materialize_installed_module(directory)
     installed = {module["Key"]: module for module in manifest["Modules"]}
@@ -337,12 +339,19 @@ def publish_installed_module_manifests(root, data_directory, modules):
         write_json_atomically(manifest_path, {"Modules": [{"Key": "", "Source": "", "Dir": "."}, *children]})
 
 
+def legacy_module_manifest(manifest):
+    modules = manifest.get("Modules", [])
+    return bool(modules) and all(re.match(r"^\d+\.[^;]+;", module.get("Key", "")) for module in modules)
+
+
 def publish_editor_sources(root):
     data_directory = root / (os.environ.get("TF_DATA_DIR") or ".terraform")
     manifest_path = data_directory / "modules/modules.json"
     if not manifest_path.is_file():
         return
     manifest = json.loads(manifest_path.read_text())
+    if legacy_module_manifest(manifest):
+        return
     # Terraform LS treats override blocks as duplicate declarations, so hide them between commands.
     set_installed_overrides(root, enabled=False)
     installed = {module["Key"]: module for module in manifest["Modules"]}
