@@ -4,170 +4,6 @@
     "pr": "",
     "sessionUrl": false
   },
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.claude/hooks/context-mode-cache-heal.mjs\""
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "PermissionRequest": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 310,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "PostToolUseFailure": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "PermissionDenied": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "ElicitationResult": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "Notification": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "StopFailure": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ]
-  },
   "enableArtifact": false,
   "enableWorkflows": false,
   "workflowKeywordTriggerEnabled": false,
@@ -183,7 +19,7 @@
     "typescript-lsp@claude-plugins-official": false,
     "cloudflare@cloudflare": false,
     "mattpocock-skills@mattpocock": true,
-    "context-mode@context-mode": true,
+    "context-mode@context-mode": false,
     "cc-plugin-telemetry@builtin": false,
     "cc-plugin-plugin-authoring@builtin": false,
     "cc-plugin-diff@builtin": false,
@@ -237,7 +73,6 @@
       }
     }
   },
-  "language": "Bahasa Indonesia",
   "feedbackDrafts": "off",
   "alwaysThinkingEnabled": false,
   "awaySummaryEnabled": false,
