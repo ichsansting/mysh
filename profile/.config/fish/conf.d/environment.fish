@@ -12,3 +12,6 @@ set -gx MANPAGER "bat -l man -p"
 
 # brew
 set -gx HOMEBREW_CASK_OPTS "--appdir=$HOME/Applications"
+
+set -gx PATH "/home/sting/.mysh/bin:$PATH"
+set -gx MISE_DATA_DIR "/home/sting/.mysh/mise"
