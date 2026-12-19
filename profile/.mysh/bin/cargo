@@ -1,9 +1,10 @@
 #!/usr/bin/env fish
 set -x MISE_DATA_DIR "$HOME/.mysh/mise"
-set mise_bin (command -v mise)
-if test -x $HOME/.cargo/bin/cargo
-    exec $mise_bin x rust@latest -- $HOME/.cargo/bin/cargo $argv
-else
+if not test -x $HOME/.cargo/bin/cargo
+    # Drop this shim's dir from PATH so `cargo` resolves to Rust's, not back here.
+    set mise_bin (command -v mise)
     set -x PATH (string match -v (status dirname) $PATH)
     exec $mise_bin x rust@latest -- cargo $argv
 end
+# Top-level `exec mise x` line: Apply reads the Specifier from it (ADR-0016).
+exec mise x rust@latest -- $HOME/.cargo/bin/cargo $argv
