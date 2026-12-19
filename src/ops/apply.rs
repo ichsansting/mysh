@@ -2,7 +2,7 @@ use crate::config::Config;
 use crate::domain::fingerprint::Fingerprints;
 use crate::domain::log::{AppLog, LogEntry, Ownership};
 use crate::domain::render::{self, RenderKind, SourcePlan};
-use crate::domain::{BACKUP_DIR_REL, overlay, package};
+use crate::domain::{BACKUP_DIR_REL, PRUNE_CONFIG_REL, overlay, package};
 use crate::error::{IoCtx, Result};
 use crate::infra::fsx;
 use crate::infra::prompt::PassphraseFn;
@@ -25,7 +25,9 @@ pub fn run(config: &Config, passphrase: &mut PassphraseFn) -> Result<String> {
 /// The package pass: a no-op (mise never touched) when Source declares no
 /// shim at all; otherwise mise is ensured — a lazy-only device still gets it,
 /// so shims have something to invoke on first use — and every eager-marked
-/// shim's specifier is prewarmed in one batched install (ADR-0007).
+/// shim's specifier is prewarmed in one batched install (ADR-0007). Every
+/// shim's specifier, eager or lazy, also goes into the generated prune config
+/// that mise tracks, so `mise prune` keeps exactly those versions (ADR-0016).
 fn prewarm_packages(config: &Config, log: &AppLog) -> Result<()> {
     let bin_dir = config.source_dir.join(crate::domain::BIN_DIR_REL);
     let shims = fsx::walk(&bin_dir, &|_| true)?;
@@ -34,6 +36,7 @@ fn prewarm_packages(config: &Config, log: &AppLog) -> Result<()> {
     }
     let mise_bin = crate::infra::mise::ensure_installed(config, log)?;
     let mut specifiers = std::collections::BTreeSet::new();
+    let mut eager = std::collections::BTreeSet::new();
     for rel in &shims {
         let path = bin_dir.join(rel);
         // Non-UTF-8 or hand-edited content that isn't an add-written shim
@@ -41,17 +44,26 @@ fn prewarm_packages(config: &Config, log: &AppLog) -> Result<()> {
         let Ok(content) = fs::read_to_string(&path) else {
             continue;
         };
-        if package::is_eager(&content)
-            && let Some(specifier) = package::shim_specifier(&content)
-        {
-            specifiers.insert(specifier.to_string());
+        let Some(specifier) = package::shim_specifier(&content) else {
+            continue;
+        };
+        if package::is_eager(&content) {
+            eager.insert(specifier.to_string());
         }
+        specifiers.insert(specifier.to_string());
     }
-    if !specifiers.is_empty() {
-        let specifiers: Vec<String> = specifiers.into_iter().collect();
-        crate::infra::mise::install(&mise_bin, &specifiers, config)?;
+    if !eager.is_empty() {
+        let eager: Vec<String> = eager.into_iter().collect();
+        crate::infra::mise::install(&mise_bin, &eager, config)?;
     }
-    Ok(())
+    let specifiers: Vec<&str> = specifiers.iter().map(String::as_str).collect();
+    let prune_config = config.target_dir.join(PRUNE_CONFIG_REL);
+    fsx::write_if_changed(
+        &prune_config,
+        package::prune_config(&specifiers).as_bytes(),
+        None,
+    )?;
+    crate::infra::mise::track_config(&mise_bin, &prune_config, config)
 }
 
 /// Renders a whole SourcePlan. Shared with update (which re-applies after

@@ -2,7 +2,8 @@ use crate::config::Config;
 use crate::domain::log::{AppLog, LogEntry};
 use crate::domain::{BIN_DIR_REL, MISE_DATA_DIR_REL};
 use crate::error::{Error, Result};
-use std::path::PathBuf;
+use std::ffi::OsStr;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// The mise binary to use, bootstrapping if necessary. Resolution order:
@@ -46,12 +47,38 @@ pub fn ensure_installed(config: &Config, log: &AppLog) -> Result<PathBuf> {
     Ok(owned)
 }
 
+/// Makes mise trust and load the generated prune config once, so mise records
+/// it as a tracked config and `mise prune` keeps the versions it names (ADR-0016).
+pub fn track_config(mise_bin: &PathBuf, file: &Path, config: &Config) -> Result<()> {
+    run(
+        mise_bin,
+        &[OsStr::new("trust"), OsStr::new("--quiet"), file.as_os_str()],
+        config,
+    )?;
+    let dir = file.parent().unwrap_or(file);
+    run(
+        mise_bin,
+        &[
+            OsStr::new("--cd"),
+            dir.as_os_str(),
+            OsStr::new("ls"),
+            OsStr::new("--current"),
+        ],
+        config,
+    )
+}
+
 /// One batched `mise install <spec>...` — mise parallelizes the downloads,
 /// which is the entire point of eager over lazy (ADR-0007).
 pub fn install(mise_bin: &PathBuf, specifiers: &[String], config: &Config) -> Result<()> {
+    let mut args = vec![OsStr::new("install")];
+    args.extend(specifiers.iter().map(OsStr::new));
+    run(mise_bin, &args, config)
+}
+
+fn run(mise_bin: &PathBuf, args: &[&OsStr], config: &Config) -> Result<()> {
     let output = Command::new(mise_bin)
-        .arg("install")
-        .args(specifiers)
+        .args(args)
         .env("MISE_DATA_DIR", config.target_dir.join(MISE_DATA_DIR_REL))
         .output()
         .map_err(|e| Error::Subprocess {
@@ -62,7 +89,8 @@ pub fn install(mise_bin: &PathBuf, specifiers: &[String], config: &Config) -> Re
         return Err(Error::Subprocess {
             program: "mise",
             detail: format!(
-                "install failed: {}",
+                "{} failed: {}",
+                args.join(OsStr::new(" ")).to_string_lossy(),
                 String::from_utf8_lossy(&output.stderr).trim()
             ),
         });

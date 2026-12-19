@@ -66,3 +66,15 @@ Feature: Packages are mise-managed CLI tools behind real shim files
     And I ran "apply"
     When I invoke the rendered shim ".mysh/bin/rg" with argument "hello"
     Then the mise stub saw an x invocation for specifier "ripgrep" running "rg" with "hello"
+
+  Scenario: apply writes and tracks a prune config naming every package's version
+    Given a stubbed mise on PATH
+    And source eager shim ".mysh/bin/fish" for specifier "fish"
+    And source lazy shim ".mysh/bin/rg" for specifier "ripgrep@14"
+    When I run "apply"
+    Then it succeeds
+    And target ".mysh/mise.toml" has line "[tools]"
+    And target ".mysh/mise.toml" has line "\"fish\" = \"latest\""
+    And target ".mysh/mise.toml" has line "\"ripgrep\" = \"14\""
+    And the mise stub saw an invocation starting with "trust --quiet "
+    And the mise stub saw an invocation starting with "--cd "

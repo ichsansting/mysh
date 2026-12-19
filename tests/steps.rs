@@ -498,6 +498,17 @@ fn target_contains(w: &mut World, rel: String, content: String) {
     assert_eq!(actual, unescape(&content), "target {rel} content mismatch");
 }
 
+#[then(expr = "target {string} has line {string}")]
+fn target_has_line(w: &mut World, rel: String, line: String) {
+    let actual = fs::read_to_string(w.target_path(&rel))
+        .unwrap_or_else(|e| panic!("cannot read target {rel}: {e}"));
+    let line = unescape(&line);
+    assert!(
+        actual.lines().any(|l| l == line),
+        "{rel} lacks line {line:?}:\n{actual}"
+    );
+}
+
 #[then(expr = "target {string} does not exist")]
 fn target_does_not_exist(w: &mut World, rel: String) {
     assert!(
@@ -836,6 +847,15 @@ fn mise_one_install(w: &mut World) {
         1,
         "calls: {:?}",
         w.stub_calls("mise.calls")
+    );
+}
+
+#[then(expr = "the mise stub saw an invocation starting with {string}")]
+fn mise_invocation_prefix(w: &mut World, prefix: String) {
+    let calls = w.stub_calls("mise.calls");
+    assert!(
+        calls.iter().any(|l| l.starts_with(&prefix)),
+        "no call starting {prefix:?} in {calls:?}"
     );
 }
 
