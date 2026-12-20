@@ -632,3 +632,6 @@ corner = 'bottom-right'
 
 [dock]
 [dock.clock]
+
+[agents]
+enabled = false
