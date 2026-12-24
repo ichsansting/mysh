@@ -4,6 +4,7 @@
     "pr": "",
     "sessionUrl": false
   },
+  "model": "opus",
   "enableArtifact": false,
   "enableWorkflows": false,
   "workflowKeywordTriggerEnabled": false,
@@ -13,7 +14,7 @@
   },
   "enabledPlugins": {
     "diagram-design@diagram-design": true,
-    "impeccable@impeccable": false,
+    "impeccable@impeccable": true,
     "ponytail@ponytail": true,
     "svelte@svelte": false,
     "typescript-lsp@claude-plugins-official": false,
@@ -86,6 +87,5 @@
   "switchModelsOnFlag": false,
   "autoContinueAtUsageLimit": false,
   "remoteControlAtStartup": false,
-  "agentPushNotifEnabled": true,
-  "model": "opus"
+  "agentPushNotifEnabled": true
 }
